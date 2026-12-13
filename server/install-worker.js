@@ -47,6 +47,6 @@ process.on('message', (data) => {
   } catch (error) {
     process.send({ ok: false, error: error.message });
   } finally {
-    process.exit(0);
+    process.disconnect();
   }
 });

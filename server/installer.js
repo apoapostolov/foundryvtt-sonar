@@ -13,15 +13,28 @@ const BACKUP_DIR = path.join(DATA_DIR, 'backups');
 
 function installFiles(data) {
   return new Promise((resolve, reject) => {
-    const child = fork(new URL('./install-worker.js', import.meta.url), { stdio: 'ignore' });
-    child.once('message', (message) => {
-      if (message?.ok) resolve(message);
-      else reject(new Error(message?.error || 'Install worker failed'));
+    const child = fork(new URL('./install-worker.js', import.meta.url), {
+      execArgv: [],
+      stdio: ['ignore', 'ignore', 'ignore', 'ipc'],
     });
-    child.once('error', reject);
-    child.once('exit', (code) => {
-      if (code !== 0 && code !== null) reject(new Error(`Install worker exited with ${code}`));
-    });
+    const finish = (callback, value) => {
+      child.off('message', onMessage);
+      child.off('error', onError);
+      child.off('exit', onExit);
+      callback(value);
+    };
+    const onMessage = (message) => {
+      if (!message || typeof message.ok !== 'boolean') return;
+      if (message.ok) finish(resolve, message);
+      else finish(reject, new Error(message.error || 'Install worker failed'));
+    };
+    const onError = (error) => finish(reject, error);
+    const onExit = (code) => {
+      if (code !== 0 && code !== null) finish(reject, new Error(`Install worker exited with ${code}`));
+    };
+    child.on('message', onMessage);
+    child.on('error', onError);
+    child.on('exit', onExit);
     child.send(data);
   });
 }

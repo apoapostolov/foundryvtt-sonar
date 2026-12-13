@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
 import AdmZip from 'adm-zip';
 
@@ -39,7 +39,7 @@ const artifact = http.createServer((req, res) => {
 });
 await new Promise((resolve) => artifact.listen(4181, '127.0.0.1', resolve));
 
-const child = spawn(process.execPath, ['server/index.js'], {
+const child = spawn(process.execPath, ['--watch', 'server/index.js'], {
   cwd: repo,
   env: { ...process.env, PORT: '4175', RADAR_STORE_PRODUCT_LIMIT: '1' },
   stdio: 'ignore',
@@ -81,7 +81,7 @@ while (!done) {
   await new Promise((resolve) => setTimeout(resolve, 100));
 }
 const result = await installing;
-child.kill('SIGTERM');
+spawnSync('taskkill', ['/PID', String(child.pid), '/T', '/F'], { stdio: 'ignore' });
 await once(child, 'exit');
 await new Promise((resolve) => artifact.close(resolve));
 for (let attempt = 0; attempt < 20; attempt += 1) {
