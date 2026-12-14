@@ -11,6 +11,7 @@ import { ReviewDrawer } from './ReviewDrawer';
 import { PatreonCreatorDrawer } from './PatreonCreatorDrawer';
 import { StoreDrawer, StoreFeedPanel, storeProductFromPackage } from './StoreFeed';
 import { OperationDrawer, ToastStack, type Operation, type OperationItem, type OperationKind, type Toast } from './Operations';
+import { runParallel } from './operationRunner';
 import type {
   CacheStats, CachedSummary, Detail, FeedEvent, GalleryItem, LlmPreset, LlmProvider, LlmSummary, LocalModule, LocalSystem,
   BackupFile, Package, PackageReview, PatreonArtifactScanStatus, PatreonConfig, PatreonCreator, PatreonIdentifyStatus, PatreonMetadataSyncStatus, PatreonPost, PatreonPostArtifact, PatreonPostSyncStatus, PatreonProductDiscoveryStatus, PatreonStatus, Preset, Preview, Stats, StoreFeed, UpdateHistory, UpdateItem, UpdateResult,
@@ -220,6 +221,7 @@ export default function App() {
   const [events, setEvents] = useState<FeedEvent[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [settings, setSettings] = useState<Record<string, string | number | boolean>>({});
+  const operationConcurrency = Math.max(1, Math.min(20, Number(settings.operationConcurrency) || 5));
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
   const [backups, setBackups] = useState<BackupFile[]>([]);
   const [localSystems, setLocalSystems] = useState<LocalSystem[]>([]);
@@ -654,7 +656,7 @@ export default function App() {
     setOperationOpen(true);
     pushToast(`Started ${OP_VERB[kind]} ${uniqueInputs.length} ${uniqueInputs.length === 1 ? 'package' : 'packages'}.`);
     let failed = 0;
-    for (const item of uniqueInputs) {
+    await runParallel(uniqueInputs, operationConcurrency, async (item) => {
       patchOperationItem(id, item.id, { status: 'active', detail: 'Working now' });
       try {
         const result = await task(item);
@@ -663,7 +665,7 @@ export default function App() {
         failed += 1;
         patchOperationItem(id, item.id, { status: 'error', detail: friendlyOperationError((err as Error).message, item.id, kind, updates, items, selected) });
       }
-    }
+    });
     patchOperation(id, { state: failed ? 'failed' : 'done', finishedAt: new Date().toISOString() });
     pushToast(failed
       ? `Finished ${OP_VERB[kind]} with ${failed} ${failed === 1 ? 'error' : 'errors'}.`
@@ -671,7 +673,7 @@ export default function App() {
     failed ? 'error' : 'success');
     await refreshMeta();
     await refreshPackages();
-  }, [patchOperation, patchOperationItem, pushToast, refreshMeta, refreshPackages]);
+  }, [operationConcurrency, patchOperation, patchOperationItem, pushToast, refreshMeta, refreshPackages]);
 
   const applyUpdate = async (keys: string[], dryRun: boolean) => {
     if (!keys.length) return;

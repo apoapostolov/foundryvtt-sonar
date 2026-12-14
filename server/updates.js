@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import AdmZip from 'adm-zip';
 import { DATA_DIR, USER_AGENT } from './config.js';
-import { getDb, getDetail, getLocalModules, listUpdateHistory, recordUpdate } from './db.js';
+import { getDb, getDetail, getLocalModules, getSettings, listUpdateHistory, recordUpdate } from './db.js';
 import { dataPath, scanLocalInstall } from './local-foundry.js';
 import { fetchManifest } from './manifest.js';
 
@@ -107,6 +107,7 @@ function findModuleDir(root, expectedId) {
 export async function applyUpdates(keys, { dryRun = false } = {}) {
   fs.mkdirSync(UPDATE_DIR, { recursive: true });
   fs.mkdirSync(BACKUP_DIR, { recursive: true });
+  const backupBeforeChange = getSettings().backupModulesBeforeChange !== false;
   const results = [];
   const localModules = dedupeLocalModules(getLocalModules());
 
@@ -160,8 +161,10 @@ export async function applyUpdates(keys, { dryRun = false } = {}) {
       const newDir = findModuleDir(extraction, local.id);
 
       const backup = path.join(BACKUP_DIR, safeName(local.id), `${local.version || 'unknown'}-${stamp}`);
-      fs.mkdirSync(path.dirname(backup), { recursive: true });
-      fs.cpSync(local.folder, backup, { recursive: true });
+      if (backupBeforeChange) {
+        fs.mkdirSync(path.dirname(backup), { recursive: true });
+        fs.cpSync(local.folder, backup, { recursive: true });
+      }
 
       const stash = `${local.folder}.radar-stash-${stamp}`;
       fs.renameSync(local.folder, stash);
@@ -181,10 +184,10 @@ export async function applyUpdates(keys, { dryRun = false } = {}) {
         toVersion: manifest.version,
         manifestUrl: manifest.url,
         downloadUrl: manifest.download,
-        backupPath: backup,
+        backupPath: backupBeforeChange ? backup : null,
         status: 'done',
       });
-      results.push({ ...plan, status: 'done', backupPath: backup });
+      results.push({ ...plan, status: 'done', backupPath: backupBeforeChange ? backup : null });
     } catch (error) {
       recordUpdate({
         packageKey: key,

@@ -29,6 +29,8 @@ export const DEFAULT_SETTINGS = {
   patreonSyncIntervalDays: 1,
   maxPagesPerType: 200,
   requestConcurrency: 6,
+  operationConcurrency: 5,
+  backupModulesBeforeChange: true,
   localDataPath: FOUNDRY_DATA,
   sourceMode: 'folder',
   remoteUrl: '',

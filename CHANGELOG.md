@@ -29,4 +29,6 @@ First release of Foundry Sonar.
 - Show a bottom-right toast while package operations run; click it to reopen the operations drawer.
 - Keep the API responsive during installs by moving archive and file work into a child process.
 - Add a New arrivals window filter with since last update, 3d, 7d default, 14d and 30days.
+- Run installs, updates and removals with configurable parallelism, default 5.
+- Back up module folders before install, update or removal, on by default.
 - Fix installs failing under the dev watch service by isolating the install child process from watch IPC.

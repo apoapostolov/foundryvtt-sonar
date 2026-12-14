@@ -4,7 +4,7 @@ import { fork } from 'node:child_process';
 import AdmZip from 'adm-zip';
 import { DATA_DIR, USER_AGENT } from './config.js';
 import { dataPath } from './local-foundry.js';
-import { getDb, getPackage, recordUpdate } from './db.js';
+import { getDb, getPackage, getSettings, recordUpdate } from './db.js';
 import { fetchManifest } from './manifest.js';
 import { scanLocalInstall } from './local-foundry.js';
 
@@ -130,7 +130,8 @@ export async function installArtifact(input, { dryRun = false } = {}) {
       if (!response.ok) throw new Error(`Download HTTP ${response.status}`);
       await fs.promises.writeFile(zipPath, Buffer.from(await response.arrayBuffer()));
     }
-    const requestedBackup = plan.existing ? path.join(BACKUP_DIR, safe, `${stamp}-preinstall`) : null;
+    const backupBeforeChange = getSettings().backupModulesBeforeChange !== false;
+    const requestedBackup = plan.existing && backupBeforeChange ? path.join(BACKUP_DIR, safe, `${stamp}-preinstall`) : null;
     const installed = await installFiles({ zipPath, extraction, expectedId: resolved.manifest.id, target, backupPath: requestedBackup, stamp });
     recordUpdate({
       packageKey: key, fromVersion: plan.existing ? null : null, toVersion: resolved.manifest.version || null,
@@ -181,7 +182,8 @@ export async function installPackage(key, { dryRun = false } = {}) {
     const buffer = Buffer.from(await response.arrayBuffer());
     if (buffer.length > 200 * 1024 * 1024) throw new Error('Install archive is larger than 200 MB');
     await fs.promises.writeFile(zipPath, buffer);
-    const requestedBackup = plan.existing ? path.join(BACKUP_DIR, safe, `${stamp}-preinstall`) : null;
+    const backupBeforeChange = getSettings().backupModulesBeforeChange !== false;
+    const requestedBackup = plan.existing && backupBeforeChange ? path.join(BACKUP_DIR, safe, `${stamp}-preinstall`) : null;
     const installed = await installFiles({ zipPath, extraction, expectedId: manifest.id, target, backupPath: requestedBackup, stamp });
 
     recordUpdate({

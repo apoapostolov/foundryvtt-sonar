@@ -1264,6 +1264,26 @@ export function SettingsPanel({ settings, cacheStats, backups, onSave, onImporte
           </section>
 
           <section>
+            <h4>Operations</h4>
+            <div className="settings-grid">
+              <div className="settings-field">
+                <h5>Parallel operations</h5>
+                <input type="number" min={1} max={20} defaultValue={String(settings.operationConcurrency ?? 5)} onChange={(event) => onSave({ operationConcurrency: Math.max(1, Math.min(20, Number(event.target.value) || 5)) })} />
+              </div>
+            </div>
+            <p className="muted small">Installs, updates and removals run this many at once. Higher values finish faster but use more disk and network.</p>
+          </section>
+
+          <section>
+            <h4>Module backups</h4>
+            <label className="settings-check">
+              <input type="checkbox" checked={settings.backupModulesBeforeChange !== false} onChange={(event) => onSave({ backupModulesBeforeChange: event.target.checked })} />
+              Back up module folders before changes
+            </label>
+            <p className="muted small">Copies the existing module folder into the local backup folder before install, update or removal. Turn off only when backups are handled elsewhere.</p>
+          </section>
+
+          <section>
             <h4>Patreon post identification</h4>
             <div className="settings-grid">
               <div className="settings-field">

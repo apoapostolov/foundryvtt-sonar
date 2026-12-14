@@ -20,6 +20,12 @@ The score also boosts packages mentioned in a recent Patreon post. It is a ranki
 
 The detail panel prefers manifest data when it has been fetched: Foundry version range, verified version, declared dependencies and protection status. Catalog detail pages supply a version range, supported game systems and a purchase link when no manifest is available. Missing metadata stays unknown rather than being reported as incompatible.
 
+## Operations
+
+Installs, updates and removals run in parallel. The **Parallel operations** setting controls how many items work at once, with a default of 5. Each item keeps its own queued, active, done or failed state, so a batch keeps moving when one package fails.
+
+**Back up module folders before changes** is on by default. Before an install over an existing folder, an update or a removal, Sonar copies that module folder into the local backup folder. Turn it off only when backups are handled elsewhere. Updates without a backup cannot be rolled back from update history.
+
 ## Patreon posts
 
 Enter the Patreon client ID, client secret, and redirect URI in the Services panel, then use Connect Patreon to start OAuth. Sonar then reads posts from the creator campaigns available to the connected account. Posts keep their publication time and body text, so linked packages can be sorted by post time and the Patreon Post tab can show the creator's words. Recent posts come from the campaign posts endpoint used by Patreon's own site. The public creator page supplies tier data and one featured post as a fallback. Each sync walks a small, capped number of pages and stops once a page contains no new post IDs, so it adds recent posts without repeatedly walking old history. Posts are cached permanently. Re-syncing adds new posts and preserves the stored body and classification of older ones. Tokens stay in the local SQLite file and are never returned by the API.
