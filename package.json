@@ -10,7 +10,8 @@
     "start": "node server/index.js",
     "sync": "node server/sync-cli.js",
     "test:install": "node scripts/test-install-responsiveness.mjs",
-    "test:concurrency": "node scripts/test-operation-concurrency.mjs"
+    "test:concurrency": "node scripts/test-operation-concurrency.mjs",
+    "test:currency": "node scripts/test-currency.mjs"
   },
   "dependencies": {
     "adm-zip": "^0.6.1",

@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { DATA_DIR, PATREON, USER_AGENT } from './config.js';
+import { displayTiers, normalizeCurrency } from './currency.js';
 import {
   clearPatreonAuth,
   getDb,
@@ -849,6 +850,20 @@ export function creators(limit = 200) {
   return getPatreonCreators().slice(0, Math.max(1, Math.min(500, Number(limit) || 200)));
 }
 
+function normalizeTier(tier) {
+  const raw = tier.amountCents ?? tier.amount_cents;
+  const amountCents = raw === null || raw === undefined || raw === '' ? null : Number(raw);
+  return {
+    id: String(tier.id || ''),
+    name: tier.name || 'Membership tier',
+    amountCents: Number.isFinite(amountCents) && amountCents >= 0 ? amountCents : null,
+    currency: normalizeCurrency(tier.currency),
+    description: tier.description || '',
+    imageUrl: tier.imageUrl || tier.image_url || null,
+    benefits: tier.benefits || tier.description || '',
+  };
+}
+
 export async function creatorDetail(id) {
   const creator = getPatreonCreators().find((row) => row.id === String(id));
   if (!creator) return null;
@@ -880,17 +895,23 @@ export async function creatorDetail(id) {
   const lastPostAt = creator.last_post_at && cachedLastPostAt
     ? (creator.last_post_at > cachedLastPostAt ? creator.last_post_at : cachedLastPostAt)
     : (creator.last_post_at || cachedLastPostAt);
+  const displayCurrency = normalizeCurrency(getSettings().displayCurrency) || 'USD';
+  const shownTiers = await displayTiers(tiers.map(normalizeTier), displayCurrency);
   return {
     ...creator,
     last_post_at: lastPostAt,
     products: getPatreonProductsForCreator(creator.id),
-    tiers: tiers.map((tier) => ({
+    tiers: shownTiers.map((tier) => ({
       id: tier.id,
       name: tier.name,
-      amountCents: tier.amount_cents,
+      amountCents: tier.amountCents,
       currency: tier.currency,
+      sourceAmountCents: tier.sourceAmountCents,
+      sourceCurrency: tier.sourceCurrency,
+      converted: tier.converted,
+      grade: tier.grade,
       description: tier.description,
-      imageUrl: tier.image_url,
+      imageUrl: tier.imageUrl,
       benefits: tier.benefits,
     })),
     posts,

@@ -7,13 +7,24 @@ import type { PatreonCreatorDetail } from './types';
 type Tier = PatreonCreatorDetail['tiers'][number];
 
 function tierCost(tier: Tier): string {
+  if (tier.amountCents === null || !Number.isFinite(tier.amountCents)) return 'Price unavailable';
   const amount = tier.amountCents / 100;
-  const value = Number.isInteger(amount) ? String(amount) : amount.toFixed(2);
-  return tier.currency ? `${tier.currency} ${value}` : value;
+  try {
+    return new Intl.NumberFormat(undefined, { style: 'currency', currency: tier.currency || 'USD', maximumFractionDigits: amount >= 100 ? 0 : 2 }).format(amount);
+  } catch {
+    return `${tier.currency || 'USD'} ${amount.toFixed(2)}`;
+  }
+}
+
+function sourceCost(tier: Tier): string | null {
+  if (!tier.converted || tier.sourceAmountCents === null || !tier.sourceCurrency) return null;
+  const amount = tier.sourceAmountCents / 100;
+  return `${tier.sourceCurrency} ${amount.toFixed(2)}`;
 }
 
 function tierGrade(tier: Tier): string {
-  const amount = tier.amountCents / 100;
+  if (tier.grade) return tier.grade;
+  const amount = (tier.amountCents ?? 0) / 100;
   if (amount <= 5) return 'common';
   if (amount <= 10) return 'uncommon';
   if (amount <= 25) return 'rare';
@@ -84,7 +95,7 @@ export function PatreonCreatorDrawer({ creatorId, refreshKey, onClose }: { creat
                     {data.tiers.map((tier) => {
                       const grade = tierGrade(tier);
                       return (
-                        <div className={`tier-widget tier-${grade}`} key={tier.id} tabIndex={0} aria-label={`${tier.name}, ${tierCost(tier)} tier`}>
+                        <div className={`tier-widget tier-${grade}`} key={tier.id} tabIndex={0} aria-label={`${tier.name}, ${tierCost(tier)} tier`} title={sourceCost(tier) ? `Source price: ${sourceCost(tier)}` : undefined}>
                           <div className="tier-portrait">
                             {tier.imageUrl && <img src={tier.imageUrl} alt="" loading="lazy" />}
                             <div className="tier-main">

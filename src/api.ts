@@ -1,5 +1,5 @@
 import type {
-  BackupFile, CacheStats, CachedSummary, Detail, FeedEvent, GalleryItem, LlmPreset, LlmProvider, LlmSummary, LocalModule, LocalSystem, Package, PackageReview, ReviewData,
+  BackupFile, CacheStats, CachedSummary, CurrencyOption, Detail, FeedEvent, GalleryItem, LlmPreset, LlmProvider, LlmSummary, LocalModule, LocalSystem, Package, PackageReview, ReviewData,
   PatreonArtifactScanStatus, PatreonConfig, PatreonCreator, PatreonCreatorDetail, PatreonIdentifyStatus, PatreonMetadataSyncStatus, PatreonPost, PatreonPostSyncStatus, PatreonProductDiscoveryStatus, PatreonStatus, Preset, Preview, Stats, StoreFeed, UpdateHistory, UpdateItem, UpdateResult,
 } from './types';
 
@@ -16,7 +16,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 }
 
 export const api = {
-  bootstrap: () => request<{ settings: Record<string, string | number | boolean>; stats: Stats }>('/api/bootstrap'),
+  bootstrap: () => request<{ settings: Record<string, string | number | boolean>; currencies: CurrencyOption[]; stats: Stats }>('/api/bootstrap'),
   cacheStats: () => request<CacheStats>('/api/cache/stats'),
   exportBackup: async () => {
     const response = await fetch('/api/backup/export');

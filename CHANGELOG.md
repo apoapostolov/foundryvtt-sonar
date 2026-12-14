@@ -31,4 +31,6 @@ First release of Foundry Sonar.
 - Add a New arrivals window filter with since last update, 3d, 7d default, 14d and 30days.
 - Run installs, updates and removals with configurable parallelism, default 5.
 - Back up module folders before install, update or removal, on by default.
+- Fix NaN Patreon tier prices when tier data comes from a fresh creator page scan.
+- Add a Patreon display currency setting with major world currencies and USD default.
 - Fix installs failing under the dev watch service by isolating the install child process from watch IPC.

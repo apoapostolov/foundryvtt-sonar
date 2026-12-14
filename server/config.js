@@ -39,6 +39,7 @@ export const DEFAULT_SETTINGS = {
   patreonAutoIdentify: false,
   patreonPostPages: 3,
   patreonMaxAgeDays: 365,
+  displayCurrency: 'USD',
   patreonCredentialsManaged: false,
   patreonClientId: '',
   patreonClientSecret: '',

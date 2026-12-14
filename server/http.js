@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import http from 'node:http';
 import { DATA_DIR, DB_PATH, HOST, PORT, ROOT } from './config.js';
+import { CURRENCIES } from './currency.js';
 import { exportBackup, importBackup, finishImport, listBackups } from './backup.js';
 import {
   addPreset,
@@ -496,6 +497,7 @@ async function handleApi(req, res, url) {
     ];
     return sendJson(res, 200, {
       settings,
+      currencies: CURRENCIES,
       stats: { ...stats(packages, settings), storeTotal: storeFeed.stats.total },
       sync: syncStatus(),
     });

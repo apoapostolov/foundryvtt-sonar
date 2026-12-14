@@ -50,6 +50,7 @@ Foundry Sonar 14.0.0 is the first public release. It brings package discovery, u
 
 - AI summaries. Configure providers, choose a description language, generate grounded summaries and turn on post automations.
 - Local installs. Scan a Foundry data folder or server, mark installed systems and modules, and read compatibility from manifests.
+- Patreon display currency. Choose from major world currencies, with USD as the default. Tier prices are converted for display while original prices stay in the cached data.
 - Data controls. Run installs, updates and removals with configurable parallelism, back up module folders before changes, tune cache settings, prune aged cache data, create or import SQLite backups, review recent backups, set auto backup days, and connect agents through the 50-tool MCP server.
 | ![AI settings view](docs/screenshots/07-ai-settings.png) | ![Local installs view](docs/screenshots/08-local-installs.png) |
 | --- | --- |

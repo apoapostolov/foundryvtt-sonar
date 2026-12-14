@@ -8,7 +8,7 @@ import {
   LayoutGrid, EyeOff, Globe2, Box, Users, Info, Ban, Github, FileText, ShoppingBag, DollarSign, Database,
 } from 'lucide-react';
 import type {
-  BackupFile, CacheStats, CachedSummary, Detail, FeedEvent, GalleryItem, LlmSummary, LocalSystem, Package, PackageReview, Preset, Preview, Stats,
+  BackupFile, CacheStats, CachedSummary, CurrencyOption, Detail, FeedEvent, GalleryItem, LlmSummary, LocalSystem, Package, PackageReview, Preset, Preview, Stats,
 } from './types';
 
 export function relative(iso: string | null): string {
@@ -1151,8 +1151,9 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 ** index)).toFixed(index === 0 ? 0 : 1)} ${units[index]}`;
 }
 
-export function SettingsPanel({ settings, cacheStats, backups, onSave, onImported, onClose }: {
+export function SettingsPanel({ settings, currencies, cacheStats, backups, onSave, onImported, onClose }: {
   settings: Record<string, string | number | boolean>;
+  currencies: CurrencyOption[];
   cacheStats: CacheStats | null;
   backups: BackupFile[];
   onSave: (patch: Record<string, string | number | boolean>) => void;
@@ -1281,6 +1282,16 @@ export function SettingsPanel({ settings, cacheStats, backups, onSave, onImporte
               Back up module folders before changes
             </label>
             <p className="muted small">Copies the existing module folder into the local backup folder before install, update or removal. Turn off only when backups are handled elsewhere.</p>
+          </section>
+
+          <section>
+            <h4>Currency</h4>
+            <select value={String(settings.displayCurrency || 'USD')} aria-label="Display currency" onChange={(event) => onSave({ displayCurrency: event.target.value })}>
+              {currencies.map((currency) => (
+                <option key={currency.code} value={currency.code}>{currency.code} · {currency.name}</option>
+              ))}
+            </select>
+            <p className="muted small">Patreon tier prices are converted for display. The original price stays in the source data. USD is the default.</p>
           </section>
 
           <section>

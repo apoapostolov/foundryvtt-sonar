@@ -1,5 +1,10 @@
 export type PackageType = 'module' | 'system' | 'world';
 
+export interface CurrencyOption {
+  code: string;
+  name: string;
+}
+
 export interface Package {
   key: string;
   type: PackageType;
@@ -283,8 +288,12 @@ export interface PatreonCreator {
 export interface PatreonTier {
   id: string;
   name: string;
-  amountCents: number;
+  amountCents: number | null;
   currency: string;
+  sourceAmountCents: number | null;
+  sourceCurrency: string;
+  converted: boolean;
+  grade: 'common' | 'uncommon' | 'rare' | 'epic' | 'legendary' | 'mythic';
   description: string;
   imageUrl: string | null;
   benefits: string;

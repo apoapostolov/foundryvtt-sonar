@@ -13,7 +13,7 @@ import { StoreDrawer, StoreFeedPanel, storeProductFromPackage } from './StoreFee
 import { OperationDrawer, ToastStack, type Operation, type OperationItem, type OperationKind, type Toast } from './Operations';
 import { runParallel } from './operationRunner';
 import type {
-  CacheStats, CachedSummary, Detail, FeedEvent, GalleryItem, LlmPreset, LlmProvider, LlmSummary, LocalModule, LocalSystem,
+  CacheStats, CachedSummary, CurrencyOption, Detail, FeedEvent, GalleryItem, LlmPreset, LlmProvider, LlmSummary, LocalModule, LocalSystem,
   BackupFile, Package, PackageReview, PatreonArtifactScanStatus, PatreonConfig, PatreonCreator, PatreonIdentifyStatus, PatreonMetadataSyncStatus, PatreonPost, PatreonPostArtifact, PatreonPostSyncStatus, PatreonProductDiscoveryStatus, PatreonStatus, Preset, Preview, Stats, StoreFeed, UpdateHistory, UpdateItem, UpdateResult,
 } from './types';
 
@@ -221,6 +221,7 @@ export default function App() {
   const [events, setEvents] = useState<FeedEvent[]>([]);
   const [stats, setStats] = useState<Stats | null>(null);
   const [settings, setSettings] = useState<Record<string, string | number | boolean>>({});
+  const [currencies, setCurrencies] = useState<CurrencyOption[]>([{ code: 'USD', name: 'US dollar' }]);
   const operationConcurrency = Math.max(1, Math.min(20, Number(settings.operationConcurrency) || 5));
   const [cacheStats, setCacheStats] = useState<CacheStats | null>(null);
   const [backups, setBackups] = useState<BackupFile[]>([]);
@@ -320,6 +321,7 @@ export default function App() {
       ]);
       setStats(bootstrap.stats);
       setSettings(bootstrap.settings);
+      setCurrencies(bootstrap.currencies?.length ? bootstrap.currencies : [{ code: 'USD', name: 'US dollar' }]);
       setCacheStats(cache);
       setBackups(backupResult.items);
       setEvents(feed.items);
@@ -998,7 +1000,7 @@ export default function App() {
       {storeZoom && <ImageLightbox imageUrl={storeZoom.url} sourceUrl={storeZoom.source} caption={storeZoom.caption} hue={265} onClose={() => setStoreZoom(null)} />}
       {settingsOpen && (
         <SettingsPanel
-          settings={settings} cacheStats={cacheStats} backups={backups} onClose={() => setSettingsOpen(false)}
+          settings={settings} currencies={currencies} cacheStats={cacheStats} backups={backups} onClose={() => setSettingsOpen(false)}
           onSave={(patch) => api.settings(patch).then((next) => { setSettings(next); refreshMeta(); }).catch((err) => setError((err as Error).message))}
           onImported={() => { void refreshMeta(); }}
         />
